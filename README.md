@@ -28,6 +28,12 @@ Point a build at a different backend (e.g. `forvia-dev` on the local network) wi
 CAP_SERVER_URL=http://192.168.1.x:9027 npx cap sync android
 ```
 
+The icons and splash screens come from `resources/`. To regenerate them after changing those files:
+
+```bash
+npx @capacitor/assets generate --android
+```
+
 ## iOS
 
 Not set up yet — Apple doesn't allow installing outside the App Store without a paid developer
