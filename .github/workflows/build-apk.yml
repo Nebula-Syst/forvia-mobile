@@ -1,7 +1,7 @@
 name: Build APK
 
-# Every push to main builds a fresh version (1.0.<run>), compiles the APK and
-# publishes it as a GitHub Release under that tag. Forvia's Settings → Mobile app
+# Every push to main compiles the APK. It is published as a GitHub Release only when
+# package.json has a version that isn't released yet: raising it is what releases the app. Forvia's Settings → Mobile app
 # card reads this repo's latest release via the public GitHub API (no token needed,
 # this repo is public) to offer the download and flag a new version in the app.
 # Same pattern as Nebula-Syst/nebula-mobile-client.
@@ -43,13 +43,25 @@ jobs:
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Compute version (1.0.<run_number>)
+      - name: Read the version from package.json
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="1.0.${{ github.run_number }}"
+          VERSION=$(jq -r .version package.json)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          # The list, not `release view`: that one also fails when GitHub can't be reached.
+          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$VERSION" <<< "$TAGS"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$VERSION is already released: building without publishing"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
+      # versionCode has to grow with every build or Android refuses the update. It is this
+      # workflow's run number, so don't rename this file: a new workflow starts again at 1.
       - name: Set versionName/versionCode in build.gradle
         run: |
           sed -i "s/versionCode .*/versionCode ${{ github.run_number }}/" android/app/build.gradle
@@ -97,6 +109,7 @@ jobs:
         run: cp android/app/build/outputs/bundle/release/app-release.aab "dist/forvia-${{ steps.version.outputs.version }}.aab"
 
       - name: Publish GitHub Release
+        if: steps.version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}

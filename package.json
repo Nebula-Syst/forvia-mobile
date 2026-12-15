@@ -1,6 +1,6 @@
 {
   "name": "forvia-mobile",
-  "version": "1.0.0",
+  "version": "1.0.26",
   "description": "Forvia — native Android/iOS shell (Capacitor WebView over app.forvia.fit). No local build, no offline data: the app IS the live site, wrapped for the home screen.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -15,7 +15,6 @@
     "@capacitor/local-notifications": "^7.0.7"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^7.6.8",
     "typescript": "^5.9.3"
   }

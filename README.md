@@ -10,8 +10,8 @@ runtime and points the WebView at the real deployment.
 
 ## Building
 
-Every push to `main` builds a debug (unsigned) APK via GitHub Actions and publishes it as a
-[Release](../../releases) — versioned `1.0.<run>`, newest first. That's what Forvia's own
+Every push to `main` builds a debug (unsigned) APK via GitHub Actions. When `package.json` has a new
+version, it is also published as a [Release](../../releases) with that version. That's what Forvia's own
 Settings → Mobile app card links to.
 
 To build locally:
@@ -26,6 +26,12 @@ Point a build at a different backend (e.g. `forvia-dev` on the local network) wi
 
 ```bash
 CAP_SERVER_URL=http://192.168.1.x:9027 npx cap sync android
+```
+
+The icons and splash screens come from `resources/`. To regenerate them after changing those files:
+
+```bash
+npx @capacitor/assets generate --android
 ```
 
 ## iOS
