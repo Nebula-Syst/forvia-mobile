@@ -10,8 +10,8 @@ runtime and points the WebView at the real deployment.
 
 ## Building
 
-Every push to `main` builds a debug (unsigned) APK via GitHub Actions and publishes it as a
-[Release](../../releases) — versioned `1.0.<run>`, newest first. That's what Forvia's own
+Every push to `main` builds a debug (unsigned) APK via GitHub Actions. When `package.json` has a new
+version, it is also published as a [Release](../../releases) with that version. That's what Forvia's own
 Settings → Mobile app card links to.
 
 To build locally:
